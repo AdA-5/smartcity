@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard – Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        .action-btns { display: flex; gap: 6px; align-items: center; }
+        .btn-edit { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.3); padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+        .btn-edit:hover { background: #f97316; color: white; }
+        .btn-delete { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-delete:hover { background: #ef4444; color: white; }
+        .place-name-cell { font-weight: 600; color: white; }
+        .place-name-cell small { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="brand">Smart City <span>Admin</span></div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}" class="active">Dashboard</a>
+            <a th:href="@{/admin/places/new}">+ Add New Entry</a>
+            <a th:href="@{/admin/categories}">Manage Categories</a>
+            <a th:href="@{/admin/locations}">Manage Locations</a>
+            <a href="/" style="margin-top:2rem; border-top:1px solid var(--border); padding-top:1rem;">← Public Directory</a>
+        </nav>
+        <div style="padding:0 1.5rem; margin-top:2rem;">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn-ghost btn-sm" style="width:100%;">Log Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1>Admin Control Module</h1>
+            <p>Nairobi Smart City Guide — Registry Management</p>
+        </div>
+
+        <!-- Flash messages -->
+        <div class="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+        <!-- Stats -->
+        <div class="stats-grid" style="margin-bottom:2rem;">
+            <div class="stat-card">
+                <span class="stat-label">System Signals</span>
+                <span class="stat-value" th:text="${stats.totalPlaces}">0</span>
+                <span class="stat-sub">Total entries</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Grid Integrity</span>
+                <span class="stat-value" th:text="${stats.fullyOperationalCount}">0</span>
+                <span class="stat-sub">Fully operational</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">High Density Hub</span>
+                <span class="stat-value" style="font-size:1.3rem" th:text="${stats.highDensityHotspot}">—</span>
+                <span class="stat-sub" th:text="${stats.hotspotDensity + ' entries'}">—</span>
+            </div>
+        </div>
+
+        <!-- Table header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h2 style="font-size:1rem; color:var(--text-secondary);">
+                All Entries
+                <span style="color:var(--text-muted); font-weight:400;"
+                      th:text="'(' + ${places.size()} + ')'"></span>
+            </h2>
+            <a th:href="@{/admin/places/new}" class="btn-orange btn-sm">+ Add New Entry</a>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name / Address</th>
+                        <th>Category</th>
+                        <th>Area</th>
+                        <th>Status</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="place : ${places}">
+                        <td style="color:var(--text-muted); width:40px;" th:text="${place.placeId}"></td>
+                        <td>
+                            <div class="place-name-cell">
+                                <span th:text="${place.name}"></span>
+                                <small th:text="${place.address}"></small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-orange" th:text="${place.category.sectorType.name()}"></span>
+                        </td>
+                        <td th:text="${place.location.areaName}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${place.status.name() == 'Fully_Operational'} ? 'badge-green' :
+                                                   (${place.status.name() == 'Under_Maintenance'} ? 'badge-yellow' : 'badge-red')"
+                                  th:text="${place.status.displayName}"></span>
+                        </td>
+                        <td>
+                            <div class="action-btns" style="justify-content:center;">
+                                <!-- EDIT button -->
+                                <a th:href="@{/admin/places/edit/{id}(id=${place.placeId})}"
+                                   class="btn-edit">✏ Edit</a>
+
+                                <!-- DELETE button -->
+                                <form th:id="'del-' + ${place.placeId}"
+                                      th:action="@{/admin/places/delete/{id}(id=${place.placeId})}"
+                                      method="post" style="margin:0;">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="button"
+                                            class="btn-delete"
+                                            th:attr="data-form='del-' + ${place.placeId}, data-name=${place.name}"
+                                            onclick="confirmDelete(this.getAttribute('data-form'), this.getAttribute('data-name'))">
+                                        🗑 Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="empty-state" th:if="${places.isEmpty()}">
+                <h3>No entries yet</h3>
+                <p><a th:href="@{/admin/places/new}" style="color:var(--orange);">Add your first entry</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

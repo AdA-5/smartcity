@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${formTitle + ' – Admin'}">Entry Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="brand">Smart City <span>Admin</span></div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/places/new}"
+               th:classappend="${place.placeId == null} ? 'active' : ''">+ Add New Entry</a>
+            <a th:href="@{/admin/categories}">Manage Categories</a>
+            <a th:href="@{/admin/locations}">Manage Locations</a>
+            <a href="/">← Public Directory</a>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <!-- Header shows clearly whether adding or editing -->
+        <div class="admin-header">
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+                <a th:href="@{/admin/dashboard}"
+                   style="color:var(--text-muted); font-size:0.82rem; text-decoration:none;">
+                    ← Back to Dashboard
+                </a>
+            </div>
+            <h1 th:text="${formTitle}">Entry Form</h1>
+            <p th:if="${place.placeId != null}"
+               style="color:var(--orange); font-size:0.85rem;"
+               th:text="'Editing entry ID: ' + ${place.placeId}"></p>
+            <p th:if="${place.placeId == null}"
+               style="color:var(--text-muted); font-size:0.85rem;">
+               Fill all required fields marked with *
+            </p>
+        </div>
+
+        <div class="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+        <div class="form-card">
+            <form th:action="@{/admin/places/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <!-- Pass ID for updates -->
+                <input type="hidden" name="placeId" th:value="${place.placeId}"/>
+
+                <div class="form-group">
+                    <label>Establishment Name *</label>
+                    <input type="text" name="name"
+                           th:value="${place.name}"
+                           placeholder="e.g. Westgate Shopping Mall" required/>
+                </div>
+
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" rows="3"
+                              placeholder="Describe this location..."
+                              required th:text="${place.description}"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select name="categoryId" required>
+                            <option value="">-- Select Category --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.categoryId}"
+                                    th:text="${cat.categoryName + ' (' + cat.sectorType.name() + ')'}"
+                                    th:selected="${place.category != null and place.category.categoryId == cat.categoryId}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Area *</label>
+                        <select name="locationId" required>
+                            <option value="">-- Select Area --</option>
+                            <option th:each="loc : ${locations}"
+                                    th:value="${loc.locationId}"
+                                    th:text="${loc.areaName}"
+                                    th:selected="${place.location != null and place.location.locationId == loc.locationId}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Physical Address *</label>
+                    <input type="text" name="address"
+                           th:value="${place.address}"
+                           placeholder="e.g. Westlands Rd, Nairobi" required/>
+                </div>
+
+                <div class="form-group">
+                    <label>Contact <span style="color:var(--text-muted)">(optional)</span></label>
+                    <input type="text" name="contact"
+                           th:value="${place.contact}"
+                           placeholder="e.g. +254 700 000000"/>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude *</label>
+                        <input type="number" name="latitude" step="0.00000001"
+                               th:value="${place.latitude}"
+                               placeholder="-1.2634" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude *</label>
+                        <input type="number" name="longitude" step="0.00000001"
+                               th:value="${place.longitude}"
+                               placeholder="36.8062" required/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Operational Status *</label>
+                    <select name="status" required>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s.name()}"
+                                th:text="${s.displayName}"
+                                th:selected="${place.status != null and place.status == s}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-orange"
+                            th:text="${place.placeId == null ? '+ Save Entry' : '✔ Update Entry'}">
+                    </button>
+                    <a th:href="@{/admin/dashboard}" class="btn-sm btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Error – Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div style="max-width:700px; margin:4rem auto; padding:0 2rem;">
+    <div style="background:#1a1a1a; border:1px solid #2a2a2a; border-radius:10px; padding:2rem;">
+        <h1 style="color:#f97316; margin-bottom:1rem;">Something went wrong</h1>
+        <p style="color:#a1a1aa; margin-bottom:1rem;">
+            Status: <strong style="color:white;" th:text="${status}"></strong>
+        </p>
+        <p style="color:#a1a1aa; margin-bottom:1rem;">
+            Error: <strong style="color:white;" th:text="${error}"></strong>
+        </p>
+        <p style="color:#ef4444; font-family:monospace; font-size:0.85rem;"
+           th:text="${message}"></p>
+        <div style="margin-top:1.5rem;">
+            <a href="/" style="color:#f97316;">← Back to Homepage</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+target/
+*.class
+*.jar
+*.log
+smartcitydb*
+.idea/
+*.iml
+.mvn/

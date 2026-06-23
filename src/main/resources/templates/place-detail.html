@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${place.name + ' – Smart City Guide'}">Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <a href="/" class="nav-brand"><span class="dot"></span>Smart City Guide</a>
+    <div class="nav-links">
+        <a href="/">← Back to Directory</a>
+    </div>
+</nav>
+
+<div class="detail-container">
+    <div class="detail-card">
+        <div class="card-badges" style="margin-bottom:1rem;">
+            <span class="badge badge-orange" th:text="${place.category.sectorType.name()}"></span>
+            <span class="badge badge-gray" th:text="${place.location.areaName}"></span>
+            <span class="badge"
+                  th:classappend="${place.status.name() == 'Fully_Operational'} ? 'badge-green' :
+                                   (${place.status.name() == 'Under_Maintenance'} ? 'badge-yellow' : 'badge-red')"
+                  th:text="${place.status.displayName}"></span>
+        </div>
+
+        <h1 class="detail-title" th:text="${place.name}"></h1>
+        <p style="color:var(--text-secondary); margin-top:0.5rem;" th:text="${place.description}"></p>
+
+        <div class="detail-grid">
+            <div class="detail-field">
+                <label>Physical Address</label>
+                <p th:text="${place.address ?: 'Not specified'}"></p>
+            </div>
+            <div class="detail-field">
+                <label>Category</label>
+                <p th:text="${place.category.categoryName}"></p>
+            </div>
+            <div class="detail-field">
+                <label>Area</label>
+                <p th:text="${place.location.areaName + ', Nairobi'}"></p>
+            </div>
+            <div class="detail-field">
+                <label>Operational Status</label>
+                <p th:text="${place.status.displayName}"></p>
+            </div>
+            <div class="detail-field">
+                <label>Contact</label>
+                <p th:text="${place.contact ?: 'Not provided'}"></p>
+            </div>
+            <div class="detail-field">
+                <label>Coordinates</label>
+                <p th:text="${place.latitude + ', ' + place.longitude}"></p>
+            </div>
+        </div>
+
+        <div class="map-btn" style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+            <!-- data attributes used — no string in onclick -->
+            <button class="btn-orange map-btn"
+                    th:data-lat="${place.latitude}"
+                    th:data-lng="${place.longitude}">
+                View on Map (OpenStreetMap)
+            </button>
+            <a href="/" class="btn-sm btn-ghost">Back to Directory</a>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
