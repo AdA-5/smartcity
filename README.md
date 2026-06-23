@@ -1,5 +1,6 @@
-# Smart City Guide – Nairobi
+# Smart City Guide – Nairobi    
 ### Spring Boot + Thymeleaf + H2 (embedded DB)
+web-production-bf2d2.up.railway.app
 
 ---
 
@@ -18,6 +19,7 @@ git push -u origin main
 ```
 
 ### Step 2 — Deploy on Railway
+web-production-bf2d2.up.railway.app
 1. Go to **railway.app** and sign in with GitHub
 2. Click **New Project → Deploy from GitHub repo**
 3. Select your `smart-city-guide` repo
@@ -26,7 +28,7 @@ git push -u origin main
 6. Click **Settings → Networking → Generate Domain**
 7. You get a link like `smart-city-guide.up.railway.app` ✅
 
-### That's it. No database setup needed — H2 is embedded.
+### No database setup needed — H2 is embedded.
 
 ---
 
