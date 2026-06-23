@@ -1,14 +1,14 @@
 # Smart City Guide – Nairobi    
 ### Spring Boot + Thymeleaf + H2 (embedded DB)
-web-production-bf2d2.up.railway.app
+[web-production-bf2d2.up.railway.app](https://web-production-bf2d2.up.railway.app/)
 
 ---
 
 ## Deploy to Railway (Free — get a public link)
 
 ### Step 1 — Push to GitHub
-1. Create a new repo on github.com (call it `smart-city-guide`)
-2. Open PowerShell inside the project folder and run:
+1. Create a new repo on github.com
+2. 2. Open PowerShell inside the project folder and run:
 ```
 git init
 git add .
@@ -19,7 +19,7 @@ git push -u origin main
 ```
 
 ### Step 2 — Deploy on Railway
-web-production-bf2d2.up.railway.app
+[web-production-bf2d2.up.railway.app](https://web-production-bf2d2.up.railway.app/)
 1. Go to **railway.app** and sign in with GitHub
 2. Click **New Project → Deploy from GitHub repo**
 3. Select your `smart-city-guide` repo
