@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Manage Categories – Smart City Guide Admin</title>
     <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        .btn-delete-sm { background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.3); padding:5px 12px; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+        .btn-delete-sm:hover { background:#ef4444; color:white; }
+    </style>
 </head>
 <body>
 <div class="admin-layout">
@@ -12,23 +16,30 @@
         <div class="brand">Smart City <span>Admin</span></div>
         <nav class="sidebar-nav">
             <a th:href="@{/admin/dashboard}">Dashboard</a>
-            <a th:href="@{/admin/places/new}">Add New Entry</a>
+            <a th:href="@{/admin/places/new}">+ Add New Entry</a>
             <a th:href="@{/admin/categories}" class="active">Manage Categories</a>
             <a th:href="@{/admin/locations}">Manage Locations</a>
             <a href="/">← Public Directory</a>
         </nav>
+        <div style="padding:0 1.5rem; margin-top:2rem;">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn-ghost btn-sm" style="width:100%;">Log Out</button>
+            </form>
+        </div>
     </aside>
 
     <div class="admin-content">
         <div class="admin-header">
-            <h1>Manage Categories (FR20)</h1>
+            <h1>Manage Categories</h1>
+            <p>Add or remove place categories</p>
         </div>
 
         <div class="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
 
-        <!-- Add category form -->
-        <div class="form-card" style="margin-bottom: 2rem;">
-            <h3 style="margin-bottom: 1rem; font-size: 0.95rem;">Add New Category</h3>
+        <!-- Add form -->
+        <div class="form-card" style="margin-bottom:2rem;">
+            <h3 style="margin-bottom:1rem; font-size:0.95rem;">Add New Category</h3>
             <form th:action="@{/admin/categories/save}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form-row">
@@ -40,11 +51,13 @@
                         <label>Sector Type *</label>
                         <select name="sectorType" required>
                             <option value="">-- Select Sector --</option>
-                            <option th:each="s : ${sectorTypes}" th:value="${s.name()}" th:text="${s.name()}"></option>
+                            <option th:each="s : ${sectorTypes}"
+                                    th:value="${s.name()}"
+                                    th:text="${s.name()}"></option>
                         </select>
                     </div>
                 </div>
-                <button type="submit" class="btn-orange btn-sm">Add Category</button>
+                <button type="submit" class="btn-orange btn-sm">+ Add Category</button>
             </form>
         </div>
 
@@ -52,22 +65,24 @@
         <div class="table-wrapper">
             <table class="data-table">
                 <thead>
-                    <tr><th>ID</th><th>Category Name</th><th>Sector</th><th>Action</th></tr>
+                    <tr><th>#</th><th>Category Name</th><th>Sector</th><th style="text-align:center;">Action</th></tr>
                 </thead>
                 <tbody>
                     <tr th:each="cat : ${categories}">
-                        <td th:text="${cat.categoryId}" style="color:var(--text-muted)"></td>
+                        <td style="color:var(--text-muted)" th:text="${cat.categoryId}"></td>
                         <td th:text="${cat.categoryName}"></td>
                         <td><span class="badge badge-orange" th:text="${cat.sectorType.name()}"></span></td>
-                        <td>
+                        <td style="text-align:center;">
                             <form th:id="'delcat-' + ${cat.categoryId}"
                                   th:action="@{/admin/categories/delete/{id}(id=${cat.categoryId})}"
                                   method="post" style="display:inline">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <!-- Use data attribute — no string in onclick -->
                                 <button type="button"
-                                        class="btn-sm"
-                                        style="background:rgba(239,68,68,0.15);color:#ef4444;border:none;"
-                                        th:onclick="|confirmDelete('delcat-${cat.categoryId}', '${cat.categoryName}')|">
-                                    Delete
+                                        class="btn-delete-sm"
+                                        th:attr="data-form='delcat-' + ${cat.categoryId}, data-name=${cat.categoryName}"
+                                        onclick="confirmDelete(this.getAttribute('data-form'), this.getAttribute('data-name'))">
+                                    🗑 Delete
                                 </button>
                             </form>
                         </td>
