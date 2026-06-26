@@ -3,7 +3,7 @@
 [web-production-bf2d2.up.railway.app](https://web-production-bf2d2.up.railway.app/)
 
 
-## Deploy to Railway (Free — get a public link)
+## Deploy to Railway
 
 ### Step 1 — Push to GitHub
 1. Create a new repo on github.com
